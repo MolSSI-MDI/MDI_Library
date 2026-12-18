@@ -1,4 +1,6 @@
 #include <mpi.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "mdi.h"
 #include "mdi_global.h"
@@ -6,6 +8,66 @@
 #include "mdi_plug_py.h"
 #include <Python.h>
 #include <stdint.h>
+
+/* Run Python source code in the namespace of the dictionary globals.
+ * This is equivalent to PyRun_String(code, Py_file_input, globals, globals),
+ * but only uses functions from the Python limited API (stable ABI).
+ * Returns a new reference to the result, or NULL if an exception was raised.
+ */
+static PyObject* run_python_code(const char* code, const char* filename, PyObject* globals)
+{
+  PyObject* compiled = Py_CompileString(code, filename, Py_file_input);
+  if ( compiled == NULL ) {
+    return NULL;
+  }
+  PyObject* result = PyEval_EvalCode(compiled, globals, globals);
+  Py_DECREF(compiled);
+  return result;
+}
+
+/* Run the Python source code read from file in the namespace of the dictionary
+ * globals.  This is equivalent to
+ * PyRun_File(file, filename, Py_file_input, globals, globals), but only uses
+ * functions from the Python limited API (stable ABI), and the FILE pointer is
+ * not passed to the Python library.
+ * Returns a new reference to the result, or NULL if an exception was raised.
+ */
+static PyObject* run_python_file(FILE* file, const char* filename, PyObject* globals)
+{
+  size_t capacity = 4096;
+  size_t length = 0;
+  char* code = malloc( capacity );
+  if ( code == NULL ) {
+    return PyErr_NoMemory();
+  }
+
+  while ( 1 ) {
+    if ( length + 1 >= capacity ) {
+      char* larger = realloc( code, 2 * capacity );
+      if ( larger == NULL ) {
+        free( code );
+        return PyErr_NoMemory();
+      }
+      code = larger;
+      capacity *= 2;
+    }
+    size_t nread = fread( code + length, 1, capacity - length - 1, file );
+    length += nread;
+    if ( nread == 0 ) {
+      break;
+    }
+  }
+  if ( ferror( file ) ) {
+    free( code );
+    PyErr_Format(PyExc_OSError, "Unable to read Python plugin file %s", filename);
+    return NULL;
+  }
+  code[length] = '\0';
+
+  PyObject* result = run_python_code(code, filename, globals);
+  free( code );
+  return result;
+}
 
 int print_traceback()
 {
@@ -37,7 +99,7 @@ int print_traceback()
     traceback_pystr = PyObject_CallMethod(empty_str, "join", "O", traceback_list);
 
 #if PY_MAJOR_VERSION >= 3
-    c_traceback = strdup(PyUnicode_AsUTF8(traceback_pystr));
+    c_traceback = strdup(PyUnicode_AsUTF8AndSize(traceback_pystr, NULL));
 #else
     c_traceback = strdup(PyString_AsString(traceback_pystr));
 #endif
@@ -148,15 +210,14 @@ int python_plugin_init( const char* engine_name, const char* engine_path, void* 
 
     // Set the name to anything other than __main__
     // Also, ensure that sys.argv exists
-    PyObject* sysrun = PyRun_String("import sys\n"
+    PyObject* sysrun = run_python_code("import sys\n"
                     "sys.path.insert(0, '')\n"
                     "if not hasattr(sys, 'argv'):\n"
                     "    sys.argv = ['']\n"
                     "__name__ = '__mdi__'\n"
                     "import ctypes\n"
                     "plugin_state = ctypes.c_void_p(1)\n",
-                    Py_file_input,
-                    main_dict, main_dict);
+                    "<string>", main_dict);
     if ( PyErr_Occurred() ) {
       fclose(engine_script);
       mdi_error("Unable to set system properties for Python plugin");
@@ -172,9 +233,7 @@ int python_plugin_init( const char* engine_name, const char* engine_path, void* 
     }
 
     // Run the engine file, which will make the MDI_Plugin_init function available
-    PyObject* filerun = PyRun_File(engine_script, engine_path,
-                   Py_file_input,
-                   main_dict, main_dict);
+    PyObject* filerun = run_python_file(engine_script, engine_path, main_dict);
     if ( PyErr_Occurred() ) {
       mdi_error("Error when loading Python plugin file");
       print_traceback();
@@ -196,9 +255,7 @@ int python_plugin_init( const char* engine_name, const char* engine_path, void* 
     else {
       snprintf(plugin_init_name, PLUGIN_PATH_LENGTH, "plugin_state = ctypes.c_void_p(%ld)\nMDI_Plugin_open_%s(plugin_state)", plugin_state_int, engine_name);
     }
-    PyObject* initrun = PyRun_String(plugin_init_name,
-                     Py_file_input,
-                     main_dict, main_dict);
+    PyObject* initrun = run_python_code(plugin_init_name, "<string>", main_dict);
     free( plugin_init_name );
     if ( PyErr_Occurred() ) {
       mdi_error("Error when running MDI_Plugin_init function");
