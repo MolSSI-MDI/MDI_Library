@@ -128,7 +128,31 @@ endif()
 if( Python_Development_FOUND )
 
    target_include_directories(mdi PRIVATE ${Python_INCLUDE_DIRS})
-   target_link_libraries(mdi PRIVATE ${Python_LIBRARIES})
+
+   if( mdi_Python_LIMITED_API_VALUE )
+
+      # Compile against the Python limited API, and link to the version
+      # independent Python library (libpython3.so), which forwards to the
+      # stable ABI of whichever Python 3 version is installed
+      target_compile_definitions(mdi PRIVATE Py_LIMITED_API=${mdi_Python_LIMITED_API_VALUE})
+      get_filename_component(mdi_Python_LIBRARY_DIR "${Python_LIBRARY_RELEASE}" DIRECTORY)
+      find_library(MDI_Python_STABLE_ABI_LIBRARY NAMES python3
+         HINTS ${mdi_Python_LIBRARY_DIR} ${Python_LIBRARY_DIRS} NO_DEFAULT_PATH)
+      mark_as_advanced(MDI_Python_STABLE_ABI_LIBRARY)
+      if( MDI_Python_STABLE_ABI_LIBRARY )
+         message( STATUS "Compiling Python plugin support for the Python ${MDI_Python_LIMITED_API} limited API, linking to ${MDI_Python_STABLE_ABI_LIBRARY}" )
+         target_link_libraries(mdi PRIVATE ${MDI_Python_STABLE_ABI_LIBRARY})
+      else()
+         # e.g. macOS, which has no libpython3.dylib
+         message( WARNING "No version independent Python library (python3) found next to ${Python_LIBRARY_RELEASE}.  Linking to it instead, so the MDI Library will only work with Python ${Python_VERSION_MAJOR}.${Python_VERSION_MINOR}." )
+         target_link_libraries(mdi PRIVATE ${Python_LIBRARIES})
+      endif()
+
+   else()
+
+      target_link_libraries(mdi PRIVATE ${Python_LIBRARIES})
+
+   endif()
 
 else()
 
