@@ -381,6 +381,8 @@ jobs:
 
     env:
       OMPI_MCA_btl_base_warn_component_unused: "0"
+      # Conda's MPICH uses UCX, which fails to open the RDMA device (mana_0) on GitHub's Azure runners
+      UCX_TLS: "tcp,self,sm"
       CODECOV_TOKEN: "99465b5f-26b4-4487-8355-fbcac5249a05"
 
     # Steps represent a sequence of tasks that will be executed as part of the job
