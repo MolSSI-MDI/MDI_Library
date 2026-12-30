@@ -111,7 +111,7 @@ jobs:
           wget https://download.open-mpi.org/release/open-mpi/v4.0/openmpi-4.0.2.tar.gz
           tar -xvf ./openmpi-4.0.2.tar.gz
           cd openmpi-4.0.2
-          ./configure --prefix="/usr/openmpi" --enable-debug --enable-memchecker --with-valgrind=/usr
+          ./configure --prefix="/usr/openmpi" --enable-debug --enable-memchecker --with-valgrind=/usr CFLAGS="-g -Wno-error=int-conversion"
           make -j 2
           sudo make install
 
@@ -120,7 +120,6 @@ jobs:
         run: |
           source env.source
           sudo apt-get install python3-dev
-          sudo apt-get install libpython3.12-dev
           python -m pip install --upgrade pip
           [ ! "${{ matrix.mpilib }}" == "" ] && python -m pip install mpi4py
           python -m pip install numpy
@@ -392,6 +391,7 @@ jobs:
       # Install Miniconda
       - uses: conda-incubator/setup-miniconda@v2
         with:
+          miniforge-version: latest
           auto-activate-base: true
           activate-environment: ""
 
