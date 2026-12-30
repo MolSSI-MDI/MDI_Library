@@ -4,6 +4,7 @@ import glob
 import subprocess
 import pytest
 import time
+from process_utils import communicate_all
 
 build_dir = "../build"
 
@@ -34,7 +35,10 @@ FORCES_B: [0.0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1, 0.11,
 # Includes flags to prevent warning messages
 mpiexec_name = "mpiexec"
 mpiexec_mca = "mpiexec --mca btl_base_warn_component_unused 0 "
-port = 60000
+
+# Port used by the TCP tests. This should be outside of the ephemeral port ranges of Linux (32768-60999)
+# and macOS/Windows (49152-65535).
+port = 21021
 
 def format_return(input_string):
     my_string = input_string.decode('utf-8')
@@ -181,7 +185,7 @@ def test_cxx_cxx_plug(valgrind, manager, driver_dir, engine_dir):
     driver_proc = subprocess.Popen(driver_command,
                                    stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE)
-    driver_tup = driver_proc.communicate()
+    driver_tup, = communicate_all(driver=driver_proc)
 
     # convert the driver's output into a string
     driver_out = format_return(driver_tup[0])
@@ -218,7 +222,7 @@ def test_cxx_cxx_noplug(valgrind, manager, driver_dir, engine_dir):
     driver_proc = subprocess.Popen(driver_command,
                                    stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE)
-    driver_tup = driver_proc.communicate()
+    driver_tup, = communicate_all(driver=driver_proc)
 
     # convert the driver's output into a string
     driver_out = format_return(driver_tup[0])
@@ -250,7 +254,7 @@ def test_cxx_cxx_plug_mpi(valgrind, manager, driver_dir, engine_dir):
     driver_proc = subprocess.Popen(driver_command,
                                    stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE)
-    driver_tup = driver_proc.communicate()
+    driver_tup, = communicate_all(driver=driver_proc)
 
     # convert the driver's output into a string
     driver_out = format_return(driver_tup[0])
@@ -286,7 +290,7 @@ def test_cxx_cxx_plug_mpi2(valgrind, manager, driver_dir, engine_dir):
     driver_proc = subprocess.Popen(driver_command,
                                    stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE)
-    driver_tup = driver_proc.communicate()
+    driver_tup, = communicate_all(driver=driver_proc)
 
     # convert the driver's output into a string
     driver_out = format_return(driver_tup[0])
@@ -322,7 +326,7 @@ def test_cxx_f90_plug(valgrind, manager, driver_dir, engine_dir):
     driver_proc = subprocess.Popen(driver_command,
                                    stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE)
-    driver_tup = driver_proc.communicate()
+    driver_tup, = communicate_all(driver=driver_proc)
 
     # convert the driver's output into a string
     driver_out = format_return(driver_tup[0])
@@ -360,7 +364,7 @@ def test_cxx_f90_plug_mpi(valgrind, manager, driver_dir, engine_dir):
     driver_proc = subprocess.Popen(driver_command,
                                    stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE)
-    driver_tup = driver_proc.communicate()
+    driver_tup, = communicate_all(driver=driver_proc)
 
     # convert the driver's output into a string
     driver_out = format_return(driver_tup[0])
@@ -398,7 +402,7 @@ def test_cxx_py_plug(valgrind, manager, driver_dir, engine_dir):
                                    stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE,
                                    cwd=engine_dir)
-    driver_tup = driver_proc.communicate()
+    driver_tup, = communicate_all(driver=driver_proc)
 
     # convert the driver's output into a string
     driver_out = format_return(driver_tup[0])
@@ -436,7 +440,7 @@ def test_cxx_py_plug_mpi(valgrind, manager, driver_dir, engine_dir):
                                    stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE,
                                    cwd=engine_dir)
-    driver_tup = driver_proc.communicate()
+    driver_tup, = communicate_all(driver=driver_proc)
 
     # convert the driver's output into a string
     driver_out = format_return(driver_tup[0])
@@ -474,7 +478,7 @@ def test_f90_cxx_plug(valgrind, manager, driver_dir, engine_dir):
     driver_proc = subprocess.Popen(driver_command,
                                    stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE)
-    driver_tup = driver_proc.communicate()
+    driver_tup, = communicate_all(driver=driver_proc)
 
     # convert the driver's output into a string
     driver_out = format_return(driver_tup[0])
@@ -518,7 +522,7 @@ def test_cxx_cxx_mpi(valgrind, manager, driver_dir, engine_dir):
                                    stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE,
                                    cwd=build_dir)
-    driver_tup = driver_proc.communicate()
+    driver_tup, = communicate_all(driver=driver_proc)
 
     # convert the driver's output into a string
     driver_out = format_return(driver_tup[0])
@@ -552,7 +556,7 @@ def test_cxx_cxx_mpi21(valgrind, manager, driver_dir, engine_dir):
                                    stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE,
                                    cwd=build_dir)
-    driver_tup = driver_proc.communicate()
+    driver_tup, = communicate_all(driver=driver_proc)
 
     # convert the driver's output into a string
     driver_out = format_return(driver_tup[0])
@@ -586,7 +590,7 @@ def test_cxx_cxx_mpi12(valgrind, manager, driver_dir, engine_dir):
                                    stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE,
                                    cwd=build_dir)
-    driver_tup = driver_proc.communicate()
+    driver_tup, = communicate_all(driver=driver_proc)
 
     # convert the driver's output into a string
     driver_out = format_return(driver_tup[0])
@@ -620,7 +624,7 @@ def test_cxx_cxx_mpi_serial(valgrind, manager, driver_dir, engine_dir):
                                    stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE,
                                    cwd=build_dir)
-    driver_tup = driver_proc.communicate()
+    driver_tup, = communicate_all(driver=driver_proc)
 
     # convert the driver's output into a string
     driver_out = format_return(driver_tup[0])
@@ -654,7 +658,7 @@ def test_cxx_f90_mpi(valgrind, manager, driver_dir, engine_dir):
                                    stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE,
                                    cwd=build_dir)
-    driver_tup = driver_proc.communicate()
+    driver_tup, = communicate_all(driver=driver_proc)
 
     # convert the driver's output into a string
     driver_out = format_return(driver_tup[0])
@@ -687,7 +691,7 @@ def test_cxx_py_mpi(valgrind, manager, driver_dir, engine_dir):
                                    stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE,
                                    cwd=build_dir)
-    driver_tup = driver_proc.communicate()
+    driver_tup, = communicate_all(driver=driver_proc)
 
     # convert the driver's output into a string
     driver_out = format_return(driver_tup[0])
@@ -723,7 +727,7 @@ def test_f90_cxx_mpi(valgrind, manager, driver_dir, engine_dir):
                                    stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE,
                                    cwd=build_dir)
-    driver_tup = driver_proc.communicate()
+    driver_tup, = communicate_all(driver=driver_proc)
 
     # convert the driver's output into a string
     driver_out = format_return(driver_tup[0])
@@ -758,7 +762,7 @@ def test_f90_f90_mpi(valgrind, manager, driver_dir, engine_dir):
                                    stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE,
                                    cwd=build_dir)
-    driver_tup = driver_proc.communicate()
+    driver_tup, = communicate_all(driver=driver_proc)
 
     # convert the driver's output into a string
     driver_out = format_return(driver_tup[0])
@@ -792,7 +796,7 @@ def test_f90_py_mpi(valgrind, manager, driver_dir, engine_dir):
                                    stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE,
                                    cwd=build_dir)
-    driver_tup = driver_proc.communicate()
+    driver_tup, = communicate_all(driver=driver_proc)
 
     # convert the driver's output into a string
     driver_out = format_return(driver_tup[0])
@@ -826,7 +830,7 @@ def test_py_cxx_mpi(valgrind, manager, driver_dir, engine_dir):
                                    stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE,
                                    cwd=build_dir)
-    driver_tup = driver_proc.communicate()
+    driver_tup, = communicate_all(driver=driver_proc)
 
     # convert the driver's output into a string
     driver_out = format_return(driver_tup[0])
@@ -859,7 +863,7 @@ def test_py_cxx_plug(valgrind, manager, driver_dir, engine_dir):
                                    stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE,
                                    cwd=build_dir)
-    driver_tup = driver_proc.communicate()
+    driver_tup, = communicate_all(driver=driver_proc)
 
     # convert the driver's output into a string
     driver_out = format_return(driver_tup[0])
@@ -898,7 +902,7 @@ def test_py_cxx_plug_mpi(valgrind, manager, driver_dir, engine_dir):
                                    stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE,
                                    cwd=build_dir)
-    driver_tup = driver_proc.communicate()
+    driver_tup, = communicate_all(driver=driver_proc)
 
     # convert the driver's output into a string
     driver_out = format_return(driver_tup[0])
@@ -938,7 +942,7 @@ def test_py_py_plug(valgrind, manager, driver_dir, engine_dir):
                                    stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE,
                                    cwd=build_dir)
-    driver_tup = driver_proc.communicate()
+    driver_tup, = communicate_all(driver=driver_proc)
 
     # convert the driver's output into a string
     driver_out = format_return(driver_tup[0])
@@ -979,7 +983,7 @@ def test_py_f90_mpi(valgrind, manager, driver_dir, engine_dir):
                                    stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE,
                                    cwd=build_dir)
-    driver_tup = driver_proc.communicate()
+    driver_tup, = communicate_all(driver=driver_proc)
 
     # convert the driver's output into a string
     driver_out = format_return(driver_tup[0])
@@ -1010,7 +1014,7 @@ def test_py_py_mpi(valgrind, manager, driver_dir, engine_dir):
                                    stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE,
                                    cwd=build_dir)
-    driver_tup = driver_proc.communicate()
+    driver_tup, = communicate_all(driver=driver_proc)
 
     # convert the driver's output into a string
     driver_out = format_return(driver_tup[0])
@@ -1043,7 +1047,7 @@ def test_py_py_mpi_serial(valgrind, manager, driver_dir, engine_dir):
                                    stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE,
                                    cwd=build_dir)
-    driver_tup = driver_proc.communicate()
+    driver_tup, = communicate_all(driver=driver_proc)
 
     # convert the driver's output into a string
     driver_out = format_return(driver_tup[0])
@@ -1087,8 +1091,7 @@ def test_cxx_cxx_tcp(valgrind, manager, driver_dir, engine_dir):
                                    stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE)
     engine_proc = subprocess.Popen(engine_command)
-    driver_tup = driver_proc.communicate()
-    engine_proc.communicate()
+    driver_tup, _ = communicate_all(driver=driver_proc, engine=engine_proc)
 
     # convert the driver's output into a string
     driver_out = format_return(driver_tup[0])
@@ -1130,10 +1133,10 @@ def test_cxx_cxx_tcp_repeat(valgrind, manager, driver_dir, engine_dir):
         )
 
         engine_proc = subprocess.Popen(engine_command)
-        engine_tup = engine_proc.communicate()
+        communicate_all(engine=engine_proc, background={"driver": driver_proc})
 
     # wait for the driver to complete
-    driver_tup = driver_proc.communicate()
+    driver_tup, = communicate_all(driver=driver_proc)
 
     # convert the driver's output into a string
     driver_out = format_return(driver_tup[0])
@@ -1183,8 +1186,7 @@ def test_cxx_cxx_tcp_mpi12(valgrind, manager, driver_dir, engine_dir):
                                    stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE)
     engine_proc = subprocess.Popen(engine_command)
-    driver_tup = driver_proc.communicate()
-    engine_proc.communicate()
+    driver_tup, _ = communicate_all(driver=driver_proc, engine=engine_proc)
 
     # convert the driver's output into a string
     driver_out = format_return(driver_tup[0])
@@ -1223,8 +1225,7 @@ def test_cxx_cxx_tcp_mpi21(valgrind, manager, driver_dir, engine_dir):
                                    stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE)
     engine_proc = subprocess.Popen(engine_command)
-    driver_tup = driver_proc.communicate()
-    engine_proc.communicate()
+    driver_tup, _ = communicate_all(driver=driver_proc, engine=engine_proc)
 
     # convert the driver's output into a string
     driver_out = format_return(driver_tup[0])
@@ -1261,8 +1262,7 @@ def test_cxx_f90_tcp(valgrind, manager, driver_dir, engine_dir):
                                    stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE)
     engine_proc = subprocess.Popen(engine_command)
-    driver_tup = driver_proc.communicate()
-    engine_proc.communicate()
+    driver_tup, _ = communicate_all(driver=driver_proc, engine=engine_proc)
 
     # convert the driver's output into a string
     driver_out = format_return(driver_tup[0])
@@ -1299,8 +1299,7 @@ def test_cxx_py_tcp(valgrind, manager, driver_dir, engine_dir):
                                    stderr=subprocess.PIPE)
     engine_proc = subprocess.Popen(engine_command,
                                    cwd=build_dir)
-    driver_tup = driver_proc.communicate()
-    engine_proc.communicate()
+    driver_tup, _ = communicate_all(driver=driver_proc, engine=engine_proc)
 
     # convert the driver's output into a string
     driver_out = format_return(driver_tup[0])
@@ -1338,8 +1337,7 @@ def test_f90_cxx_tcp(valgrind, manager, driver_dir, engine_dir):
                                    stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE)
     engine_proc = subprocess.Popen(engine_command)
-    driver_tup = driver_proc.communicate()
-    engine_proc.communicate()
+    driver_tup, _ = communicate_all(driver=driver_proc, engine=engine_proc)
 
     # convert the driver's output into a string
     driver_out = format_return(driver_tup[0])
@@ -1377,8 +1375,7 @@ def test_f90_f90_tcp(valgrind, manager, driver_dir, engine_dir):
                                    stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE)
     engine_proc = subprocess.Popen(engine_command)
-    driver_tup = driver_proc.communicate()
-    engine_proc.communicate()
+    driver_tup, _ = communicate_all(driver=driver_proc, engine=engine_proc)
 
     # convert the driver's output into a string
     driver_out = format_return(driver_tup[0])
@@ -1417,8 +1414,7 @@ def test_f90_f90_tcp_mpi12(valgrind, manager, driver_dir, engine_dir):
                                    stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE)
     engine_proc = subprocess.Popen(engine_command)
-    driver_tup = driver_proc.communicate()
-    engine_proc.communicate()
+    driver_tup, _ = communicate_all(driver=driver_proc, engine=engine_proc)
 
     # convert the driver's output into a string
     driver_out = format_return(driver_tup[0])
@@ -1457,8 +1453,7 @@ def test_f90_f90_tcp_mpi21(valgrind, manager, driver_dir, engine_dir):
                                    stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE)
     engine_proc = subprocess.Popen(engine_command)
-    driver_tup = driver_proc.communicate()
-    engine_proc.communicate()
+    driver_tup, _ = communicate_all(driver=driver_proc, engine=engine_proc)
 
     # convert the driver's output into a string
     driver_out = format_return(driver_tup[0])
@@ -1496,8 +1491,7 @@ def test_f90_py_tcp(valgrind, manager, driver_dir, engine_dir):
                                    stderr=subprocess.PIPE)
     engine_proc = subprocess.Popen(engine_command,
                                    cwd=build_dir)
-    driver_tup = driver_proc.communicate()
-    engine_proc.communicate()
+    driver_tup, _ = communicate_all(driver=driver_proc, engine=engine_proc)
 
     # convert the driver's output into a string
     driver_out = format_return(driver_tup[0])
@@ -1535,8 +1529,7 @@ def test_py_cxx_tcp(valgrind, manager, driver_dir, engine_dir):
                                    stderr=subprocess.PIPE,
                                    cwd=build_dir)
     engine_proc = subprocess.Popen(engine_command)
-    driver_tup = driver_proc.communicate()
-    engine_proc.communicate()
+    driver_tup, _ = communicate_all(driver=driver_proc, engine=engine_proc)
 
     # convert the driver's output into a string
     driver_out = format_return(driver_tup[0])
@@ -1574,8 +1567,7 @@ def test_py_f90_tcp(valgrind, manager, driver_dir, engine_dir):
                                    stderr=subprocess.PIPE,
                                    cwd=build_dir)
     engine_proc = subprocess.Popen(engine_command)
-    driver_tup = driver_proc.communicate()
-    engine_proc.communicate()
+    driver_tup, _ = communicate_all(driver=driver_proc, engine=engine_proc)
 
     # convert the driver's output into a string
     driver_out = format_return(driver_tup[0])
@@ -1613,8 +1605,7 @@ def test_py_py_tcp(valgrind, manager, driver_dir, engine_dir):
                                    stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE,
                                    cwd=build_dir)
-    driver_tup = driver_proc.communicate()
-    engine_tup = engine_proc.communicate()
+    driver_tup, engine_tup = communicate_all(driver=driver_proc, engine=engine_proc)
 
     # convert the driver's output into a string
     driver_out = format_return(driver_tup[0])
@@ -1656,8 +1647,7 @@ def test_py_py_tcp_mpi12(valgrind, manager, driver_dir, engine_dir):
                                    stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE,
                                    cwd=build_dir)
-    driver_tup = driver_proc.communicate()
-    engine_tup = engine_proc.communicate()
+    driver_tup, engine_tup = communicate_all(driver=driver_proc, engine=engine_proc)
 
     # convert the driver's output into a string
     driver_out = format_return(driver_tup[0])
@@ -1697,8 +1687,7 @@ def test_py_py_tcp_mpi21(valgrind, manager, driver_dir, engine_dir):
                                    stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE,
                                    cwd=build_dir)
-    driver_tup = driver_proc.communicate()
-    engine_tup = engine_proc.communicate()
+    driver_tup, engine_tup = communicate_all(driver=driver_proc, engine=engine_proc)
 
     # convert the driver's output into a string
     driver_out = format_return(driver_tup[0])
@@ -1754,8 +1743,7 @@ def test_py_cxx_ipi(manager):
     engine_proc = subprocess.Popen(engine_command)
 
     # receive the output from the subprocesses
-    driver_tup = driver_proc.communicate()
-    engine_proc.communicate()
+    driver_tup, _ = communicate_all(driver=driver_proc, engine=engine_proc)
 
     # convert the driver's output into a string
     driver_out = format_return(driver_tup[0])

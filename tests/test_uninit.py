@@ -4,6 +4,7 @@ import glob
 import subprocess
 import pytest
 import time
+from process_utils import communicate_all
 
 build_dir = "../build"
 
@@ -81,7 +82,7 @@ def test_test_method():
     # run the calculation
     driver_proc = subprocess.Popen([sys.executable, "../build/ut_tmethod.py"],
                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=build_dir)
-    driver_tup = driver_proc.communicate()
+    driver_tup, = communicate_all(driver=driver_proc)
 
     # convert the driver's output into a string
     driver_out = format_return(driver_tup[0])
@@ -114,7 +115,7 @@ def test_init_errors():
     # Test running with no -method option
     driver_proc = subprocess.Popen([sys.executable, "../build/ut_init_no_method.py"],
                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=build_dir)
-    driver_tup = driver_proc.communicate()
+    driver_tup, = communicate_all(driver=driver_proc)
     driver_out = format_return(driver_tup[0])
     driver_err = format_return(driver_tup[1])
     expected_err = ""
@@ -124,7 +125,7 @@ def test_init_errors():
     # Test running with no -name option
     driver_proc = subprocess.Popen([sys.executable, "../build/ut_init_no_name.py"],
                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=build_dir)
-    driver_tup = driver_proc.communicate()
+    driver_tup, = communicate_all(driver=driver_proc)
     driver_out = format_return(driver_tup[0])
     driver_err = format_return(driver_tup[1])
     expected_err = """Error in MDI_Init: -name option not provided
@@ -136,7 +137,7 @@ Error in MDI_Init_with_options
     # Test running with no -role option
     driver_proc = subprocess.Popen([sys.executable, "../build/ut_init_no_role.py"],
                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=build_dir)
-    driver_tup = driver_proc.communicate()
+    driver_tup, = communicate_all(driver=driver_proc)
     driver_out = format_return(driver_tup[0])
     driver_err = format_return(driver_tup[1])
     expected_err = """Error in MDI_Init: -role option not provided
@@ -148,7 +149,7 @@ Error in MDI_Init_with_options
     # Test running with no -port option for a DRIVER using TCP
     driver_proc = subprocess.Popen([sys.executable, "../build/ut_init_no_port_d.py"],
                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=build_dir)
-    driver_tup = driver_proc.communicate()
+    driver_tup, = communicate_all(driver=driver_proc)
     driver_out = format_return(driver_tup[0])
     driver_err = format_return(driver_tup[1])
     expected_err = """Error in MDI_Init: -port option not provided
@@ -161,7 +162,7 @@ Error in MDI_Init_with_options
     # Test running with no -port option for an ENGINE using TCP
     driver_proc = subprocess.Popen([sys.executable, "../build/ut_init_no_port_e.py"],
                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=build_dir)
-    driver_tup = driver_proc.communicate()
+    driver_tup, = communicate_all(driver=driver_proc)
     driver_out = format_return(driver_tup[0])
     driver_err = format_return(driver_tup[1])
     expected_err = """Error in MDI_Init: -port option not provided
@@ -174,7 +175,7 @@ Error in MDI_Init_with_options
     # Test running with no -hostname option for an ENGINE using TCP
     driver_proc = subprocess.Popen([sys.executable, "../build/ut_init_no_hostname.py"],
                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=build_dir)
-    driver_tup = driver_proc.communicate()
+    driver_tup, = communicate_all(driver=driver_proc)
     driver_out = format_return(driver_tup[0])
     driver_err = format_return(driver_tup[1])
     expected_err = """Error in MDI_Init: -hostname option not provided
@@ -187,7 +188,7 @@ Error in MDI_Init_with_options
     # Test running with a fake option
     driver_proc = subprocess.Popen([sys.executable, "../build/ut_init_fake_opt.py"],
                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=build_dir)
-    driver_tup = driver_proc.communicate()
+    driver_tup, = communicate_all(driver=driver_proc)
     driver_out = format_return(driver_tup[0])
     driver_err = format_return(driver_tup[1])
     expected_err = """Error in MDI_Init: Unrecognized option
@@ -199,7 +200,7 @@ Error in MDI_Init_with_options
     # Test running with a fake method
     driver_proc = subprocess.Popen([sys.executable, "../build/ut_init_fake_method.py"],
                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=build_dir)
-    driver_tup = driver_proc.communicate()
+    driver_tup, = communicate_all(driver=driver_proc)
     driver_out = format_return(driver_tup[0])
     driver_err = format_return(driver_tup[1])
     expected_err = """Error in MDI_Init: Method not recognized
@@ -211,7 +212,7 @@ Error in MDI_Init_with_options
     # Test running with a fake role
     driver_proc = subprocess.Popen([sys.executable, "../build/ut_init_fake_role.py"],
                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=build_dir)
-    driver_tup = driver_proc.communicate()
+    driver_tup, = communicate_all(driver=driver_proc)
     driver_out = format_return(driver_tup[0])
     driver_err = format_return(driver_tup[1])
     expected_err = """Error in MDI_Init: Role not recognized
@@ -223,7 +224,7 @@ Error in MDI_Init_with_options
     # Test leaving off the -role argument
     driver_proc = subprocess.Popen([sys.executable, "../build/ut_init_noarg_role.py"],
                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=build_dir)
-    driver_tup = driver_proc.communicate()
+    driver_tup, = communicate_all(driver=driver_proc)
     driver_out = format_return(driver_tup[0])
     driver_err = format_return(driver_tup[1])
     expected_err = """Error in MDI_Init: Argument missing from -role option
@@ -235,7 +236,7 @@ Error in MDI_Init_with_options
     # Test leaving off the -method argument
     driver_proc = subprocess.Popen([sys.executable, "../build/ut_init_noarg_method.py"],
                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=build_dir)
-    driver_tup = driver_proc.communicate()
+    driver_tup, = communicate_all(driver=driver_proc)
     driver_out = format_return(driver_tup[0])
     driver_err = format_return(driver_tup[1])
     expected_err = ""
@@ -245,7 +246,7 @@ Error in MDI_Init_with_options
     # Test leaving off the -name argument
     driver_proc = subprocess.Popen([sys.executable, "../build/ut_init_noarg_name.py"],
                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=build_dir)
-    driver_tup = driver_proc.communicate()
+    driver_tup, = communicate_all(driver=driver_proc)
     driver_out = format_return(driver_tup[0])
     driver_err = format_return(driver_tup[1])
     expected_err = """Error in MDI_Init: Argument missing from -name option
@@ -257,7 +258,7 @@ Error in MDI_Init_with_options
     # Test leaving off the -hostname argument
     driver_proc = subprocess.Popen([sys.executable, "../build/ut_init_noarg_hostname.py"],
                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=build_dir)
-    driver_tup = driver_proc.communicate()
+    driver_tup, = communicate_all(driver=driver_proc)
     driver_out = format_return(driver_tup[0])
     driver_err = format_return(driver_tup[1])
     expected_err = """Error in MDI_Init: Argument missing from -hostname option
@@ -269,7 +270,7 @@ Error in MDI_Init_with_options
     # Test leaving off the -port argument
     driver_proc = subprocess.Popen([sys.executable, "../build/ut_init_noarg_port.py"],
                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=build_dir)
-    driver_tup = driver_proc.communicate()
+    driver_tup, = communicate_all(driver=driver_proc)
     driver_out = format_return(driver_tup[0])
     driver_err = format_return(driver_tup[1])
     expected_err = """Error in MDI_Init: Argument missing from -port option
@@ -281,7 +282,7 @@ Error in MDI_Init_with_options
     # Test leaving off the -out argument
     driver_proc = subprocess.Popen([sys.executable, "../build/ut_init_noarg_out.py"],
                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=build_dir)
-    driver_tup = driver_proc.communicate()
+    driver_tup, = communicate_all(driver=driver_proc)
     driver_out = format_return(driver_tup[0])
     driver_err = format_return(driver_tup[1])
     expected_err = """Error in MDI_Init: Argument missing from -out option
@@ -293,7 +294,7 @@ Error in MDI_Init_with_options
     # Test leaving off the -_language argument
     driver_proc = subprocess.Popen([sys.executable, "../build/ut_init_noarg_language.py"],
                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=build_dir)
-    driver_tup = driver_proc.communicate()
+    driver_tup, = communicate_all(driver=driver_proc)
     driver_out = format_return(driver_tup[0])
     driver_err = format_return(driver_tup[1])
     expected_err = """Error in MDI_Init: Argument missing from -_language option
