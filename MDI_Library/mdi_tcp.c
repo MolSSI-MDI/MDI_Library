@@ -109,7 +109,11 @@ int tcp_on_selection() {
       return 1;
     }
     if ( this_code->intra_rank == 0 ) {
-      tcp_listen(this_code->port);
+      ret = tcp_listen(this_code->port);
+      if ( ret != 0 ) {
+        mdi_error("Error in tcp_on_selection: tcp_listen failed");
+        return ret;
+      }
     }
     else {
       // If this isn't rank 0, just set tcp_socket to > 0 so that accept_communicator knows we are using TCP
@@ -126,7 +130,11 @@ int tcp_on_selection() {
       return 1;
     }
     if ( this_code->intra_rank == 0 ) {
-      tcp_request_connection(this_code->port, this_code->hostname);
+      ret = tcp_request_connection(this_code->port, this_code->hostname);
+      if ( ret != 0 ) {
+        mdi_error("Error in tcp_on_selection: tcp_request_connection failed");
+        return ret;
+      }
     }
     else {
       // If this isn't rank 0, just set tcp_socket to > 0 so that accept_communicator knows we are using TCP
